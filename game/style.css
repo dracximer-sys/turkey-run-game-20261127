@@ -1,0 +1,42 @@
+/* GOBBLE DASH — page chrome around the game canvas. The game itself
+   draws everything on the canvas; this only centres it on an autumn
+   background and keeps it readable at any window size. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #2e1a0c;
+  color: #fff6e0;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+#game {
+  /* Small enough that canvas + hint + padding fit a 1280x720 window
+     without scrolling: the whole game must stay visible while playing. */
+  width: min(1180px, 96vw);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #f7b733;
+  border: 4px solid #f2a007;
+  border-radius: 12px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
+  image-rendering: auto;
+}
+
+.hint {
+  margin: 0;
+  font-size: 15px;
+  opacity: 0.85;
+  text-align: center;
+}
