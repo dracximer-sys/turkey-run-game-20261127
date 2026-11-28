@@ -9,7 +9,7 @@
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -28,9 +28,20 @@ if (!existsSync(gameDir)) {
 // the grader mounts /output itself and runs as an unprivileged user,
 // so removing the directory itself fails with EPERM — that was the
 // run_completes rejection of round 1 (exit 1 at this line).
+// The copy keeps the read-only modes of the read-only repository, so
+// stale entries are made writable first: without that, a second run
+// over its own output fails with EACCES on the copied game/ tree.
+const makeWritable = (p) => {
+  if (lstatSync(p).isDirectory()) {
+    for (const e of readdirSync(p)) makeWritable(join(p, e));
+  }
+  chmodSync(p, 0o755);
+};
 mkdirSync(out, { recursive: true });
 for (const entry of readdirSync(out)) {
-  rmSync(join(out, entry), { recursive: true, force: true });
+  const p = join(out, entry);
+  makeWritable(p);
+  rmSync(p, { recursive: true, force: true });
 }
 cpSync(gameDir, join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
