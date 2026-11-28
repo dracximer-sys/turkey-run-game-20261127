@@ -9,7 +9,7 @@
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -24,9 +24,14 @@ if (!existsSync(gameDir)) {
 }
 
 // Start from a clean output directory so a stale file from an earlier
-// run can never leak into the entry.
-rmSync(out, { recursive: true, force: true });
+// run can never leak into the entry. Only the CONTENTS are removed:
+// the grader mounts /output itself and runs as an unprivileged user,
+// so removing the directory itself fails with EPERM — that was the
+// run_completes rejection of round 1 (exit 1 at this line).
 mkdirSync(out, { recursive: true });
+for (const entry of readdirSync(out)) {
+  rmSync(join(out, entry), { recursive: true, force: true });
+}
 cpSync(gameDir, join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(shotsDir)) {
